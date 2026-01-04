@@ -1,0 +1,54 @@
+<h2>All Orders</h2>
+<table border="1" width="100%">
+  <thead>
+    <tr>
+      <th>User</th>
+      <th>Total</th>
+      <th>Status</th>
+      <th>Update</th>
+    </tr>
+  </thead>
+  <tbody id="ordersTable"></tbody>
+</table>
+
+<script>
+const API = "http://localhost:5000/api";
+const token = localStorage.getItem("token");
+
+fetch(`${API}/orders/all`, {
+  headers: { Authorization: `Bearer ${token}` }
+})
+.then(res => res.json())
+.then(orders => {
+  const table = document.getElementById("ordersTable");
+
+  orders.forEach(o => {
+    table.innerHTML += `
+      <tr>
+        <td>${o.userId?.email || "Guest"}</td>
+        <td>$${o.total}</td>
+        <td>${o.status}</td>
+        <td>
+          <select onchange="updateStatus('${o._id}', this.value)">
+            <option>Pending</option>
+            <option>Paid</option>
+            <option>Shipped</option>
+            <option>Delivered</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  });
+});
+
+function updateStatus(id, status) {
+  fetch(`${API}/orders/${id}/status`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({ status })
+  });
+}
+</script>

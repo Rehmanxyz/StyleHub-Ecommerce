@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register | StyleHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Redirect if already logged in -->
+  <script>
+    if (localStorage.getItem("token")) {
+      window.location.replace("index.html");
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      background: #f5f7fb;
+    }
+
+    /* LEFT SIDE (IMAGE + BRAND) */
+    .left {
+      flex: 1;
+      background: linear-gradient(
+        rgba(58, 134, 255, 0.7),
+        rgba(131, 56, 236, 0.7)
+      ),
+      url("https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da")
+      center/cover no-repeat;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .brand i {
+      font-size: 40px;
+    }
+
+    .left p {
+      font-size: 18px;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    /* RIGHT SIDE (REGISTER FORM) */
+    .right {
+      flex: 1;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .register-box {
+      width: 100%;
+      max-width: 350px;
+    }
+
+    .register-box h2 {
+      margin-bottom: 10px;
+      font-size: 28px;
+      color: #212529;
+    }
+
+    .register-box p {
+      margin-bottom: 25px;
+      color: #6c757d;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #3a86ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2a6fe0;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .links a {
+      text-decoration: none;
+      color: #3a86ff;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .left {
+        display: none;
+      }
+    }
+  </style>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- LEFT BRAND SECTION -->
+  <div class="left">
+    <div class="brand">
+      <i class="fas fa-shopping-bag"></i>
+      StyleHub
+    </div>
+    <p>
+      Join StyleHub today and enjoy a seamless shopping experience with exclusive offers.
+    </p>
+  </div>
+
+  <!-- RIGHT REGISTER FORM -->
+  <div class="right">
+    <div class="register-box">
+      <h2>Create Account ✨</h2>
+      <p>Register to start shopping</p>
+
+      <form id="registerForm">
+        <input type="text" placeholder="Full Name" required>
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <button type="submit">Register</button>
+      </form>
+
+      <div class="links">
+        <p>Already have an account? <a href="login.html">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const [name, email, password] = e.target.elements;
+
+      try {
+        const res = await fetch("http://localhost:5000/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name.value,
+            email: email.value,
+            password: password.value
+          })
+        });
+
+        const data = await res.json();
+
+        alert(data.message || "Registration successful 🎉");
+
+        if (res.ok) {
+          window.location.href = "login.html";
+        }
+
+      } catch (err) {
+        console.error(err);
+        alert("Server error ❌");
+      }
+    });
+  </script>
+
+</body>
+</html>

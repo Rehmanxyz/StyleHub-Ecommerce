@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - StyleHub</title>
+
+  <script>
+    const role = localStorage.getItem("role");
+    const token = localStorage.getItem("token");
+
+    if (!token || role !== "admin") {
+      alert("Admin access only");
+      window.location.href = "login.html";
+    }
+
+    function adminLogout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+    }
+    button {
+      background: #3a86ff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+   .top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.logout-btn {
+  background: #ff006e;
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+  width: auto; /* IMPORTANT */
+}
+
+.logout-btn:hover {
+  background: #d9045d;
+  transform: scale(1.05);
+}
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="top-bar">
+  <h1>🛠 Admin Dashboard</h1>
+  <button class="logout-btn" onclick="adminLogout()">Logout</button>
+</div>
+
+
+<section>
+  <h2>Add Product</h2>
+  <input id="name" placeholder="Product Name">
+  <input id="price" type="number" placeholder="Price">
+  <input id="category" placeholder="Category">
+  <input id="image" placeholder="Image URL">
+  <button onclick="addProduct()">Add Product</button>
+</section>
+
+<section>
+  <h2>All Products</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Price</th><th>Category</th><th>Delete</th>
+      </tr>
+    </thead>
+    <tbody id="productTable"></tbody>
+  </table>
+</section>
+
+<script src="admin.js"></script>
+</body>
+</html>

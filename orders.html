@@ -1,0 +1,22 @@
+<h2>My Orders</h2>
+<div id="orders"></div>
+
+<script>
+const token = localStorage.getItem("token");
+
+fetch("http://localhost:5000/api/orders/my", {
+  headers: { Authorization: `Bearer ${token}` }
+})
+.then(res => res.json())
+.then(data => {
+  const div = document.getElementById("orders");
+  data.forEach(o => {
+    div.innerHTML += `
+      <p>
+        Order: $${o.total} |
+        Status: ${o.status}
+      </p>
+    `;
+  });
+});
+</script>

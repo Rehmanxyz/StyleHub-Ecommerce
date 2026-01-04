@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | StyleHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+    }
+
+    .left {
+      flex: 1;
+      background: linear-gradient(rgba(58,134,255,.7), rgba(131,56,236,.7)),
+        url("https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da")
+        center/cover no-repeat;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+    }
+
+    .brand {
+      font-size: 36px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .right {
+      flex: 1;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 350px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #3a86ff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .admin-btn {
+      background: #8338ec;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .links a {
+      color: #3a86ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    @media (max-width: 900px) {
+      .left { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="left">
+  <div class="brand"><i class="fas fa-shopping-bag"></i> StyleHub</div>
+  <p>Shop smarter with StyleHub</p>
+</div>
+
+<div class="right">
+  <div class="login-box">
+
+    <h2 id="modeText">User Login</h2>
+
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+
+      <button type="submit">Login</button>
+    </form>
+
+    <button class="admin-btn" id="adminLoginBtn">Login as Admin</button>
+
+    <div class="links">
+      <p>New user? <a href="register.html">Create account</a></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ======================
+   CONFIG
+====================== */
+let loginMode = "user";
+const ADMIN_EMAIL = "stylehub123@gmail.com";
+const ADMIN_PASSWORD = "stylehub123";
+
+/* ======================
+   SWITCH TO ADMIN
+====================== */
+document.getElementById("adminLoginBtn").onclick = () => {
+  loginMode = "admin";
+  document.getElementById("modeText").innerText = "Admin Login";
+};
+
+/* ======================
+   LOGIN SUBMIT
+====================== */
+document.getElementById("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  // ✅ ADMIN LOGIN
+  if (loginMode === "admin") {
+    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+      localStorage.setItem("token", "admin-token");
+      localStorage.setItem("role", "admin");
+      localStorage.setItem("name", "Admin");
+      window.location.href = "admin.html";
+    } else {
+      alert("Invalid admin credentials ❌");
+    }
+    return;
+  }
+
+  // ✅ USER LOGIN
+  try {
+    const res = await fetch("http://localhost:5000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const text = await res.text();
+console.log("SERVER RESPONSE:", text);
+
+let data;
+try {
+  data = JSON.parse(text);
+} catch {
+  alert("Invalid server response");
+  return;
+}
+
+
+   if (!data.token) {
+  alert(data.message || "Invalid server response");
+  return;
+}
+
+
+
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("role", "user");
+    localStorage.setItem("name", data.name);
+
+    window.location.href = "index.html";
+
+  } catch (err) {
+    alert("Server error ❌");
+  }
+};
+</script>
+
+</body>
+</html>
